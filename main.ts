@@ -2,9 +2,9 @@
 //
 // Strategy (see STRATEGY.md for the full write-up): per asset, enter only when the
 // trend is confirmed on two horizons at once — the 8-candle average close is above
-// the 32-candle average close AND the close is up more than 1% over the last 12
+// the 32-candle average close AND the close is up more than 1% over the last 8
 // candles — buying 33% of total holdings. Exit the whole position when the close
-// falls 3% below the highest close seen since entry, or when the 8-candle average
+// falls 4% below the highest close seen since entry, or when the 8-candle average
 // falls back below the 32-candle average. In flat markets the two filters almost
 // never fire together, so the bot sits in BTC and pays no fees; in a real rally it
 // enters early and rides it. Every comparison is exact BigInt arithmetic on the
@@ -46,10 +46,10 @@ const FEE_NUM = 9970n; // a trade keeps 99.7% after the 0.3% fee
 const FEE_DEN = 10_000n;
 const FAST_N = 8; // fast average, in candles
 const SLOW_N = 32; // slow average, in candles
-const RET_N = 12; // return lookback, in candles
+const RET_N = 8; // return lookback, in candles
 const ENTRY_RET_NUM = 101n; // enter only when close is up > 1% over RET_N candles
 const ENTRY_RET_DEN = 100n;
-const TRAIL_NUM = 97n; // exit when the close falls below 97% of the peak close since entry
+const TRAIL_NUM = 96n; // exit when the close falls below 96% of the peak close since entry
 const TRAIL_DEN = 100n;
 const BUY_PCT = 33; // percent of total holdings per entry
 const SELL_PCT = 100; // exits always close the whole position
@@ -173,7 +173,7 @@ function decide(line: string): string {
 
   if (s.qty > 0n) {
     if (k > s.peak) s.peak = k;
-    // Exit the whole position when the close falls 3% below the peak close since
+    // Exit the whole position when the close falls 4% below the peak close since
     // entry, or when the fast average falls back below the slow average.
     if (k * TRAIL_DEN < s.peak * TRAIL_NUM || !fastAboveSlow) {
       const e = equity();
